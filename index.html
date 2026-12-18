@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITI इलेक्ट्रॉनिक मैकेनिक MCQ टेस्ट</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+        }
+        h1 {
+            font-size: 22px;
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 18px;
+            color: #222;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: #f4f6f9;
+            border: 2px solid #dce1e7;
+            border-radius: 8px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #e2e8f0;
+            border-color: #2a5298;
+        }
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            background: #eef5ff;
+            border-left: 4px solid #2a5298;
+            font-size: 14px;
+            color: #333;
+            display: none;
+            border-radius: 4px;
+        }
+        .btn-next {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: #1e3c72;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        .btn-next:hover {
+            background: #162e59;
+        }
+        .result-box {
+            text-align: center;
+            display: none;
+        }
+        .result-box h2 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+        .score-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin: 15px 0;
+        }
+        .btn-restart {
+            padding: 12px 25px;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-restart:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <h1>ITI इलेक्ट्रॉनिक मैकेनिक</h1>
+    <div class="subtitle">ऑनलाइन MCQ मॉक टेस्ट</div>
+
+    <section id="quiz-box" aria-label="क्विज़">
+        <div class="question-header">
+            <span id="question-count" aria-live="polite">प्रश्न 1 / 10</span>
+            <span id="score-display" aria-live="polite">स्कोर: 0</span>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation" id="explanation-box" role="status"></div>
+        <button class="btn-next" id="next-btn" type="button">अगला प्रश्न ➔</button>
+    </section>
+
+    <section class="result-box" id="result-box" aria-live="polite">
+        <h2>टेस्ट समाप्त!</h2>
+        <p id="result-message"></p>
+        <div class="score-text" id="final-score"></div>
+        <button class="btn-restart" id="restart-btn" type="button">फिर से टेस्ट दें</button>
+    </section>
+</main>
+
+<script>
+    const quizData = [
+        {
+            question: "रजिस्टर (Resistor) के कलर कोड में गोल्ड (Gold) रंग की टॉलरेंस कितनी होती है?",
+            options: ["±1%", "±5%", "±10%", "±20%"],
+            answer: 1,
+            explanation: "सही उत्तर ±5% है। सिल्वर की टॉलरेंस ±10% और नो-कलर की ±20% होती है।"
+        },
+        {
+            question: "PN जंक्शन डायोड में फॉरवर्ड बायस (Forward Bias) कब होता है?",
+            options: [
+                "P-साइड नेगेटिव और N-साइड पॉजिटिव हो",
+                "P-साइड पॉजिटिव और N-साइड नेगेटिव हो",
+                "दोनों साइड ज़ीरो वोल्ट पर हों",
+                "रिवर्स ब्रेकडाउन वोल्टेज से ज़्यादा हो"
+            ],
+            answer: 1,
+            explanation: "P-टाइप को बैटरी के पॉजिटिव (+) और N-टाइप को नेगेटिव (-) से जोड़ने पर फॉरवर्ड बायस होता है।"
+        },
+        {
+            question: "जेनर डायोड (Zener Diode) का मुख्य उपयोग किस सर्किट में होता है?",
+            options: ["रेक्टिफिकेशन (Rectification)", "एम्प्लीफिकेशन (Amplification)", "वोल्टेज रेगुलेशन (Voltage Regulation)", "ऑसिलेशन (Oscillation)"],
+            answer: 2,
+            explanation: "जेनर डायोड का उपयोग रिवर्स ब्रेकडाउन रीजन में स्थिर (constant) वोल्टेज बनाए रखने के लिए होता है।"
+        },
+        {
+            question: "ट्रांजिस्टर (BJT) में कॉमन-एमिटर कॉन्फ़िगरेशन का करंट गेन क्या कहलाता है?",
+            options: ["अल्फा (α)", "बीटा (β)", "गामा (γ)", "डेल्टा (δ)"],
+            answer: 1,
+            explanation: "कॉमन-एमिटर में करंट गेन को बीटा (β = IC / IB) से दर्शाते हैं।"
+        },
+        {
+            question: "फुल-वेव ब्रिज रेक्टिफायर (Bridge Rectifier) में कितने डायोड लगते हैं?",
+            options: ["1", "2", "4", "6"],
+            answer: 2,
+            explanation: "ब्रिज रेक्टिफायर में 4 डायोड लगते हैं, जबकि सेंटर-टैप फुल-वेव रेक्टिफायर में 2 डायोड लगते हैं।"
+        },
+        {
+            question: "CRO में Time/Div नॉब क्या कंट्रोल करता है?",
+            options: ["वर्टिकल एम्प्लीट्यूड", "हॉरिजॉन्टल स्वीप स्पीड", "फोकस इंटेंसिटी", "इनपुट इम्पीडेंस"],
+            answer: 1,
+            explanation: "Time/Div नॉब हॉरिजॉन्टल एक्सिस पर टाइम स्केल और स्वीप स्पीड सेट करता है।"
+        },
+        {
+            question: "बूलियन अलजेब्रा (Boolean Algebra) में A + 0 का मान क्या होता है?",
+            options: ["0", "1", "A", "A'"],
+            answer: 2,
+            explanation: "OR गेट के Identity Law के अनुसार A + 0 = A होता है।"
+        },
+        {
+            question: "आइडियल Op-Amp (Operational Amplifier) का वोल्टेज गेन कितना होता है?",
+            options: ["0", "1", "100", "अनंत (∞)"],
+            answer: 3,
+            explanation: "आदर्श (Ideal) Op-Amp का ओपन-लूप वोल्टेज गेन अनंत (Infinite) माना जाता है।"
+        },
+        {
+            question: "सोल्डरिंग आयरन की टिप को ऑक्साइड-फ्री रखने के लिए क्या उपयोग करते हैं?",
+            options: ["सैंडपेपर", "फ्लक्स और टिनिंग", "पानी", "ग्रीस"],
+            answer: 1,
+            explanation: "टिप की सुरक्षा और बेहतर हीट ट्रांसफर के लिए फ्लक्स और टिनिंग का इस्तेमाल होता है।"
+        },
+        {
+            question: "MOSFET किस प्रकार का डिवाइस है?",
+            options: ["करंट-कंट्रोल्ड डिवाइस", "वोल्टेज-कंट्रोल्ड डिवाइस", "मैग्नेटिक डिवाइस", "थर्मल डिवाइस"],
+            answer: 1,
+            explanation: "MOSFET एक वोल्टेज-कंट्रोल्ड डिवाइस है क्योंकि इसके गेट वोल्टेज से करंट कंट्रोल होता है।"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionCountEl = document.getElementById("question-count");
+    const scoreDisplayEl = document.getElementById("score-display");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainerEl = document.getElementById("options-container");
+    const explanationBoxEl = document.getElementById("explanation-box");
+    const nextBtn = document.getElementById("next-btn");
+    const quizBox = document.getElementById("quiz-box");
+    const resultBox = document.getElementById("result-box");
+    const finalScoreEl = document.getElementById("final-score");
+    const resultMessageEl = document.getElementById("result-message");
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        questionCountEl.textContent = `प्रश्न ${currentQuestion + 1} / ${quizData.length}`;
+        questionTextEl.textContent = q.question;
+        optionsContainerEl.replaceChildren();
+        explanationBoxEl.style.display = "none";
+        nextBtn.style.display = "none";
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.type = "button";
+            btn.textContent = opt;
+            btn.addEventListener("click", () => checkAnswer(index, btn), { once: true });
+            optionsContainerEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, selectedBtn) {
+        const q = quizData[currentQuestion];
+        const allBtns = optionsContainerEl.querySelectorAll(".option-btn");
+        allBtns.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === q.answer) {
+            selectedBtn.classList.add("correct");
+            score++;
+            scoreDisplayEl.textContent = `स्कोर: ${score}`;
+        } else {
+            selectedBtn.classList.add("wrong");
+            allBtns[q.answer].classList.add("correct");
+        }
+
+        explanationBoxEl.textContent = q.explanation;
+        explanationBoxEl.style.display = "block";
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizBox.style.display = "none";
+        resultBox.style.display = "block";
+        finalScoreEl.textContent = `${score} / ${quizData.length}`;
+
+        if (score >= 8) {
+            resultMessageEl.textContent = "शानदार प्रदर्शन! आपकी तैयारी बहुत अच्छी है।";
+        } else if (score >= 5) {
+            resultMessageEl.textContent = "अच्छा प्रयास! थोड़ी और प्रैक्टिस से और बेहतर होगा।";
+        } else {
+            resultMessageEl.textContent = "मेहनत जारी रखें और दोबारा टेस्ट दें।";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        scoreDisplayEl.textContent = "स्कोर: 0";
+        resultBox.style.display = "none";
+        quizBox.style.display = "block";
+        loadQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+    document.getElementById("restart-btn").addEventListener("click", restartQuiz);
+    loadQuestion();
+</script>
+</body>
+</html>
